@@ -6,7 +6,7 @@ namespace MiniSupermarket.WinForms
     public partial class FormCategoryManagement : Form
     {
 
-        // Khởi tạo HttpClient tĩnh kết nối trực tiếp đến Web API (Đảm bảo số Port https://localhost:7123 khớp với API của bạn)
+        // Khởi tạo HttpClient tĩnh kết nối trực tiếp đến Web API (Đảm bảo số Port https://localhost:7122 khớp với API của bạn)
         private static readonly HttpClient _client = new HttpClient
         {
             BaseAddress = new Uri("https://localhost:7122/api/")
@@ -15,6 +15,19 @@ namespace MiniSupermarket.WinForms
         public FormCategoryManagement()
         {
             InitializeComponent();
+
+            // Sự kiện Form
+            this.Load += FormCategoryManagement_Load;
+
+            // Sự kiện DataGridView
+            dgvCategories.CellClick += dgvCategories_CellClick;
+
+            // Sự kiện các nút
+            btnLoad.Click += btnLoad_Click;
+            btnAdd.Click += btnAdd_Click;
+            btnUpdate.Click += btnUpdate_Click;
+            btnDelete.Click += btnDelete_Click;
+            btnSearch.Click += btnSearch_Click;
         }
 
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
@@ -160,6 +173,11 @@ namespace MiniSupermarket.WinForms
             txtId.Text = "";
             txtCategoryName.Text = "";
             txtDescription.Text = "";
+        }
+
+        private void txtCategoryName_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 
