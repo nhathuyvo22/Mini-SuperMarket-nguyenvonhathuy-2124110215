@@ -38,6 +38,7 @@
             btnUpdate = new Button();
             btnDelete = new Button();
             txtCategoryName = new TextBox();
+            button1 = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
             SuspendLayout();
             // 
@@ -122,11 +123,22 @@
             txtCategoryName.Size = new Size(100, 23);
             txtCategoryName.TabIndex = 9;
             // 
+            // button1
+            // 
+            button1.Location = new Point(634, 12);
+            button1.Name = "button1";
+            button1.Size = new Size(134, 23);
+            button1.TabIndex = 10;
+            button1.Text = "Quản Lý Khách Hàng";
+            button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click;
+            // 
             // FormCategoryManagement
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(720, 386);
+            ClientSize = new Size(780, 386);
+            Controls.Add(button1);
             Controls.Add(txtCategoryName);
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
@@ -138,7 +150,7 @@
             Controls.Add(txtDescription);
             Controls.Add(txtId);
             Name = "FormCategoryManagement";
-            Text = "Form1";
+            Text = "FormCategoryManagament";
             ((System.ComponentModel.ISupportInitialize)dgvCategories).EndInit();
             ResumeLayout(false);
             PerformLayout();
@@ -156,5 +168,6 @@
         private Button btnUpdate;
         private Button btnDelete;
         private TextBox txtCategoryName;
+        private Button button1;
     }
 }

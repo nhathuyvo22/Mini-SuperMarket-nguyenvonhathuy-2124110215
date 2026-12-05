@@ -1,25 +1,26 @@
-﻿
+﻿using System.ComponentModel.DataAnnotations;
+
 namespace MiniSupermarket.API.Models
 {
-    // Lớp biểu diễn khách hàng thân thiết
+    // Lớp biểu diễn thực thể Khách hàng thân thiết có gắn ràng buộc Data Annotations
     public class Customer
     {
-        // Mã khách hàng
         public int CustomerId { get; set; }
 
-        // Họ và tên khách hàng
+        [Required(ErrorMessage = "Họ và tên khách hàng không được để trống!")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Tên khách hàng phải từ 2 đến 100 ký tự!")]
         public string CustomerName { get; set; } = string.Empty;
 
-        // Số điện thoại
+        [Required(ErrorMessage = "Số điện thoại không được để trống!")]
+        [RegularExpression(@"^0\d{9}$", ErrorMessage = "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0!")]
         public string PhoneNumber { get; set; } = string.Empty;
 
-        // Địa chỉ
+        [StringLength(250, ErrorMessage = "Địa chỉ không được vượt quá 250 ký tự!")]
         public string? Address { get; set; }
 
-        // Điểm tích lũy
+        [Range(0, 1000000, ErrorMessage = "Điểm tích lũy phải là số nguyên không âm!")]
         public int RewardPoints { get; set; } = 0;
 
-        // Hạng thành viên
         public string MembershipRank { get; set; } = "Chuẩn";
     }
 }

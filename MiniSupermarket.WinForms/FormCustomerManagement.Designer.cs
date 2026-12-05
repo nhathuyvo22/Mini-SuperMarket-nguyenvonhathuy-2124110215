@@ -41,6 +41,7 @@
             btnUpdate = new Button();
             btnDelete = new Button();
             btnSearch = new Button();
+            button1 = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvCustomers).BeginInit();
             SuspendLayout();
             // 
@@ -68,21 +69,21 @@
             // 
             // txtCustomerName
             // 
-            txtCustomerName.Location = new Point(246, 35);
+            txtCustomerName.Location = new Point(228, 35);
             txtCustomerName.Name = "txtCustomerName";
             txtCustomerName.Size = new Size(135, 23);
             txtCustomerName.TabIndex = 3;
             // 
             // txtAddress
             // 
-            txtAddress.Location = new Point(246, 88);
+            txtAddress.Location = new Point(228, 88);
             txtAddress.Name = "txtAddress";
             txtAddress.Size = new Size(135, 23);
             txtAddress.TabIndex = 4;
             // 
             // txtKeyword
             // 
-            txtKeyword.Location = new Point(424, 12);
+            txtKeyword.Location = new Point(441, 173);
             txtKeyword.Name = "txtKeyword";
             txtKeyword.Size = new Size(153, 23);
             txtKeyword.TabIndex = 5;
@@ -90,7 +91,7 @@
             // cboMembershipRank
             // 
             cboMembershipRank.FormattingEnabled = true;
-            cboMembershipRank.Location = new Point(246, 138);
+            cboMembershipRank.Location = new Point(228, 138);
             cboMembershipRank.Name = "cboMembershipRank";
             cboMembershipRank.Size = new Size(156, 23);
             cboMembershipRank.TabIndex = 6;
@@ -104,59 +105,65 @@
             // 
             // btnLoad
             // 
-            btnLoad.Location = new Point(600, 41);
+            btnLoad.Location = new Point(601, 201);
             btnLoad.Name = "btnLoad";
             btnLoad.Size = new Size(75, 23);
             btnLoad.TabIndex = 8;
             btnLoad.Text = "Tải Lại";
             btnLoad.UseVisualStyleBackColor = true;
-           
             // 
             // btnAdd
             // 
-            btnAdd.Location = new Point(77, 189);
+            btnAdd.Location = new Point(39, 189);
             btnAdd.Name = "btnAdd";
             btnAdd.Size = new Size(103, 23);
             btnAdd.TabIndex = 9;
             btnAdd.Text = "Thêm";
             btnAdd.UseVisualStyleBackColor = true;
-           
             // 
             // btnUpdate
             // 
-            btnUpdate.Location = new Point(198, 189);
+            btnUpdate.Location = new Point(148, 189);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Size = new Size(94, 23);
             btnUpdate.TabIndex = 10;
             btnUpdate.Text = "Cập Nhật";
             btnUpdate.UseVisualStyleBackColor = true;
-            
             // 
             // btnDelete
             // 
-            btnDelete.Location = new Point(298, 189);
+            btnDelete.Location = new Point(248, 189);
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(113, 23);
             btnDelete.TabIndex = 11;
             btnDelete.Text = "Xoá";
             btnDelete.UseVisualStyleBackColor = true;
-            
             // 
             // btnSearch
             // 
-            btnSearch.Location = new Point(600, 12);
+            btnSearch.Location = new Point(600, 172);
             btnSearch.Name = "btnSearch";
             btnSearch.Size = new Size(75, 23);
             btnSearch.TabIndex = 12;
             btnSearch.Text = "Tìm Kiếm";
             btnSearch.UseVisualStyleBackColor = true;
-        
+            // 
+            // button1
+            // 
+            button1.Location = new Point(506, 12);
+            button1.Name = "button1";
+            button1.Size = new Size(134, 27);
+            button1.TabIndex = 13;
+            button1.Text = "Quản lý danh mục";
+            button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click;
             // 
             // FormCustomerManagement
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(687, 397);
+            Controls.Add(button1);
             Controls.Add(btnSearch);
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
@@ -195,5 +202,6 @@
         private Button btnUpdate;
         private Button btnDelete;
         private Button btnSearch;
+        private Button button1;
     }
 }

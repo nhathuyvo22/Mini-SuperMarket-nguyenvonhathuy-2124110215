@@ -1,4 +1,5 @@
 ﻿
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Windows.Forms;
 
@@ -60,8 +61,27 @@ namespace MiniSupermarket.WinForms
 
             public string MembershipRank { get; set; } = "Chuẩn";
         }
+        private HttpClient GetAuthenticatedClient()
+        {
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri("https://localhost:7122/api/")
+            };
+            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+            }
+            return client;
+        }
+
         private async void FormCustomerManagement_Load(object sender, EventArgs e)
         {
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+            this.Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
             await LoadCustomersAsync();
         }
 
@@ -71,7 +91,8 @@ namespace MiniSupermarket.WinForms
             try
             {
                 // Gọi API GET lấy danh sách khách hàng
-                var customers = await _client.GetFromJsonAsync<List<CustomerDto>>("customers");
+                using var client = GetAuthenticatedClient();
+                var customers = await client.GetFromJsonAsync<List<CustomerDto>>("customers");
 
                 // Hiển thị dữ liệu lên DataGridView
                 dgvCustomers.DataSource = customers;
@@ -145,7 +166,8 @@ namespace MiniSupermarket.WinForms
                     MembershipRank = cboMembershipRank.SelectedItem?.ToString() ?? "Chuẩn"
                 };
 
-                var response = await _client.PostAsJsonAsync("customers", newCustomer);
+                using var client = GetAuthenticatedClient();
+                var response = await client.PostAsJsonAsync("customers", newCustomer);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -201,7 +223,8 @@ namespace MiniSupermarket.WinForms
                     MembershipRank = cboMembershipRank.SelectedItem?.ToString() ?? "Chuẩn"
                 };
 
-                var response = await _client.PutAsJsonAsync(
+                using var client = GetAuthenticatedClient();
+                var response = await client.PutAsJsonAsync(
                     $"customers/{id}", updatedCustomer);
 
                 if (response.IsSuccessStatusCode)
@@ -243,7 +266,8 @@ namespace MiniSupermarket.WinForms
                 if (result == DialogResult.No)
                     return;
 
-                var response = await _client.DeleteAsync($"customers/{id}");
+                using var client = GetAuthenticatedClient();
+                var response = await client.DeleteAsync($"customers/{id}");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -279,7 +303,8 @@ namespace MiniSupermarket.WinForms
 
                 string url = $"customers/search?keyword={Uri.EscapeDataString(keyword)}";
 
-                var customers = await _client.GetFromJsonAsync<List<CustomerDto>>(url);
+                using var client = GetAuthenticatedClient();
+                var customers = await client.GetFromJsonAsync<List<CustomerDto>>(url);
 
                 dgvCustomers.DataSource = customers;
 
@@ -294,5 +319,9 @@ namespace MiniSupermarket.WinForms
             }
         }
 
+        private void button1_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
     }
 }

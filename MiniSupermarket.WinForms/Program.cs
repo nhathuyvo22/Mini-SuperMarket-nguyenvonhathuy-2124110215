@@ -6,7 +6,9 @@
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new FormCustomerManagement());
+
+            // Thay đổi Form khởi chạy đầu tiên là FormLogin thay vì FormCategoryManagement
+            Application.Run(new FormLogin());
         }
     }
 }
