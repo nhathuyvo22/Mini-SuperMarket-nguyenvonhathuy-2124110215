@@ -2,7 +2,7 @@
 
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
-> **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) & Kết nối WinForms Client (CRUD)
+> **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) & Kết nối WinForms Client (CRUD) | Buổi 2 – Bảo mật & Phân quyền JWT
 
 
 ---
@@ -60,3 +60,22 @@ Lưu ý: Đảm bảo số cổng (Port) trong BaseAddress (ví dụ: https://lo
 Họ tên sinh viên: [Nguyễn Võ Nhật Huy]
 Mã sinh viên: [2124110215]
 Lớp học phần: [CCQ2411G]
+
+
+---
+
+## 🔐 Buổi 2: Bảo mật JWT, Phân quyền & Validation
+
+### 1. Backend (`MiniSupermarket.API`)
+- **Xác thực JWT (`AuthController`):** Cung cấp endpoint `POST /api/auth/login` cấp phát JWT Token (HS256) với 2 tài khoản mẫu:
+  - `admin` / `123456` (Quyền `Admin`)
+  - `cashier` / `123456` (Quyền `Cashier`)
+- **Bảo vệ & Phân quyền API (`[Authorize]`):**
+  - `CategoriesController`: Yêu cầu đăng nhập, phân quyền riêng `admin-dashboard` (`Admin`) và `staff-pos` (`Admin, Cashier`).
+  - `CustomersController`: Cho phép `Admin, Cashier` xem/thêm/sửa/tìm kiếm; chỉ `Admin` được phép xóa (`DELETE`).
+- **Validation (Data Annotations):** Ràng buộc dữ liệu đầu vào cho `Customer` (`[Required]`, `[StringLength]`, `[RegularExpression]`, `[Range]`).
+
+### 2. WinForms Client (`MiniSupermarket.WinForms`)
+- **`FormLogin`:** Màn hình đăng nhập hệ thống, gọi API `/api/auth/login` để lấy JWT Token.
+- **`SessionManager`:** Lưu trữ `JwtToken` và `CurrentRole` dùng chung cho toàn ứng dụng.
+- **Đính kèm Bearer Token & Phân quyền giao diện:** Cập nhật `FormCategoryManagement` và `FormCustomerManagement` gửi kèm `Authorization: Bearer <token>` khi gọi API; tự động khóa nút Xóa trên `FormCustomerManagement` khi đăng nhập bằng quyền `Cashier`.
