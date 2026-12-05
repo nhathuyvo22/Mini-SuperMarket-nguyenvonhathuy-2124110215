@@ -34,6 +34,13 @@ namespace MiniSupermarket.WinForms
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnAdd.Enabled = false;
+                btnUpdate.Enabled = false;
+                btnDelete.Enabled = false;
+            }
+            this.Text = $"Quản lý Danh mục - Quyền hiện tại: {SessionManager.CurrentRole}";
             await LoadDataAsync();
         }
 

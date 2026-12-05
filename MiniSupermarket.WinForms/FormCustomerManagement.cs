@@ -78,8 +78,9 @@ namespace MiniSupermarket.WinForms
         {
             if (SessionManager.CurrentRole != "Admin")
             {
+                btnAdd.Enabled = false;
+                btnUpdate.Enabled = false;
                 btnDelete.Enabled = false;
-                btnDelete.Text = "Xóa (Chỉ Admin)";
             }
             this.Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
             await LoadCustomersAsync();

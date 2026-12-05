@@ -13,6 +13,7 @@ namespace MiniSupermarket.WinForms
         public FormLogin()
         {
             InitializeComponent();
+            this.AcceptButton = btgLogin;
         }
 
         private async void btnLogin_Click(object sender, EventArgs e)
