@@ -51,6 +51,7 @@
             dgvCustomers.Name = "dgvCustomers";
             dgvCustomers.Size = new Size(664, 162);
             dgvCustomers.TabIndex = 0;
+            dgvCustomers.CellContentClick += dgvCustomers_CellContentClick;
             // 
             // txtCustomerId
             // 
@@ -72,6 +73,7 @@
             txtCustomerName.Name = "txtCustomerName";
             txtCustomerName.Size = new Size(135, 23);
             txtCustomerName.TabIndex = 3;
+            txtCustomerName.TextChanged += txtCustomerName_TextChanged;
             // 
             // txtAddress
             // 
@@ -94,6 +96,7 @@
             cboMembershipRank.Name = "cboMembershipRank";
             cboMembershipRank.Size = new Size(156, 23);
             cboMembershipRank.TabIndex = 6;
+            cboMembershipRank.SelectedIndexChanged += cboMembershipRank_SelectedIndexChanged;
             // 
             // txtRewardPoints
             // 
@@ -110,7 +113,6 @@
             btnLoad.TabIndex = 8;
             btnLoad.Text = "Tải Lại";
             btnLoad.UseVisualStyleBackColor = true;
-           
             // 
             // btnAdd
             // 
@@ -120,7 +122,6 @@
             btnAdd.TabIndex = 9;
             btnAdd.Text = "Thêm";
             btnAdd.UseVisualStyleBackColor = true;
-           
             // 
             // btnUpdate
             // 
@@ -130,7 +131,6 @@
             btnUpdate.TabIndex = 10;
             btnUpdate.Text = "Cập Nhật";
             btnUpdate.UseVisualStyleBackColor = true;
-            
             // 
             // btnDelete
             // 
@@ -140,7 +140,6 @@
             btnDelete.TabIndex = 11;
             btnDelete.Text = "Xoá";
             btnDelete.UseVisualStyleBackColor = true;
-            
             // 
             // btnSearch
             // 
@@ -150,7 +149,6 @@
             btnSearch.TabIndex = 12;
             btnSearch.Text = "Tìm Kiếm";
             btnSearch.UseVisualStyleBackColor = true;
-        
             // 
             // FormCustomerManagement
             // 
