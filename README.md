@@ -6,6 +6,7 @@
 > - **Buổi 2:** Bảo mật & Phân quyền JWT
 > - **Buổi 3:** Tích hợp CSDL quan hệ (MySQL) và Entity Framework Core Code-First, Migrations & phân hệ Customers
 > - **Buổi 4:** Thiết kế kiến trúc WinForms Single-Form Shell (`FormMainShell`), nhúng Form động & Điều hướng phân quyền RBAC (`Admin / Cashier / Warehouse`)
+> - **Buổi 5:** ADO.NET nâng cao (`MySqlConnector`), Stored Procedure (`sp_GetRevenueByCashier`) & Giao dịch POS Checkout (`MySqlTransaction` chuẩn ACID)
 
 ---
 
@@ -32,17 +33,23 @@ Mini-SuperMarket-nguyenvonhathuy-2124110215/
 │
 ├── MiniSupermarket.API/                # Dự án Backend Web API
 │   ├── Controllers/
+│   │   ├── AdoProductController.cs     # API ADO.NET tra cứu Barcode & DataTable Cache
 │   │   ├── AuthController.cs           # API đăng nhập & cấp phát JWT Token
 │   │   ├── CategoriesController.cs     # API CRUD & Tìm kiếm Nhóm hàng (EF Core)
+│   │   ├── CheckoutController.cs       # API Thanh toán & Hủy đơn hoàn kho (MySqlTransaction)
 │   │   ├── CustomersController.cs      # API CRUD, Tìm kiếm & Kiểm tra trùng SĐT (EF Core)
 │   │   ├── OrdersController.cs         # API Thanh toán POS (Checkout) & Báo cáo nhanh
 │   │   ├── ProductsController.cs       # API CRUD, Tìm kiếm & Tra cứu Barcode Sản phẩm
+│   │   ├── ReportsController.cs        # API Báo cáo doanh thu từ Stored Procedure
 │   │   └── UsersController.cs          # API Quản trị tài khoản & Phân quyền (Admin)
 │   ├── Data/
+│   │   ├── sp_GetRevenueByCashier.sql  # Script Stored Procedure báo cáo doanh thu theo thu ngân
 │   │   └── SupermarketDbContext.cs     # DbContext quản lý 6 bảng & HasData (90 bản ghi mẫu)
 │   ├── Migrations/                     # Lịch sử EF Core Migrations (Initial -> SyncSeedData)
 │   ├── Models/
+│   │   ├── CashierRevenueDto.cs        # DTO báo cáo doanh thu theo thu ngân
 │   │   ├── Category.cs                 # Thực thể Nhóm hàng hóa (1-N với Product)
+│   │   ├── CheckoutDtos.cs             # DTO thanh toán giao dịch POS Checkout
 │   │   ├── Customer.cs                 # Thực thể Khách hàng thân thiết
 │   │   ├── Order.cs                    # Thực thể Hóa đơn
 │   │   ├── OrderDetail.cs              # Thực thể Chi tiết hóa đơn
@@ -148,3 +155,28 @@ Mini-SuperMarket-nguyenvonhathuy-2124110215/
 | **Admin** | `FormCategoryManagement` | Toàn bộ 6 màn hình (`POS`, `Category`, `Product`, `Customer`, `QuickReport`, `UserManage`) | Không bị chặn (Toàn quyền) |
 | **Cashier** | `FormPOS` | `FormPOS`, `FormCustomerManagement` | Quản lý kho, Danh mục, Sản phẩm, Báo cáo doanh thu, Quản trị tài khoản |
 | **Warehouse** | `FormProductManagement` | `FormProductManagement`, `FormCategoryManagement` | Bán hàng POS, Khách hàng, Báo cáo doanh thu, Quản trị tài khoản |
+
+---
+
+## ⚡ Buổi 5: ADO.NET nâng cao, Stored Procedure & Giao dịch POS Checkout
+
+*(Toàn bộ ví dụ SQL Server trong tài liệu được chuyển đổi tương thích hoàn toàn sang **MySQL** bằng `MySqlConnector`.)*
+
+### 1. Project Console (`Lab05_Tiet1_AdoNet`)
+- **`Bai1_DemSanPham_Scalar.cs`:** Đếm tổng sản phẩm bằng `ExecuteScalar()`.
+- **`Bai2_CapNhatTonKho_NonQuery.cs`:** Cập nhật tồn kho an toàn bằng `ExecuteNonQuery()` và tham số hóa `@Stock`, `@Id` (chống SQL Injection).
+- **`Bai3_DocDanhSach_DataReader.cs`:** Duyệt danh sách sản phẩm theo chế độ Connected Mode (`MySqlDataReader`).
+- **`Bai4_ThucHanhTransaction.cs`:** Mô phỏng `BeginTransaction()` và `Rollback()` khi phát sinh lỗi hết hàng.
+
+### 2. Backend API (`MiniSupermarket.API`)
+- **`AdoProductController` (`/api/ado-products`):**
+  - `GET /api/ado-products/barcode/{barcode}` — tra cứu nhanh mã vạch bằng `MySqlDataReader` (`200 OK` / `404 Not Found`).
+  - `GET /api/ado-products/disconnected-cache` — tải đệm danh sách sản phẩm bằng `DataTable` + `MySqlDataAdapter.Fill()`.
+  - `GET /api/ado-products/filter-stock?minStock=50` — lọc sản phẩm tồn kho thấp.
+  - `GET /api/ado-products/count-by-category` — thống kê số lượng sản phẩm theo danh mục bằng `DataTable`.
+- **Stored Procedure & `ReportsController`:**
+  - Script [sp_GetRevenueByCashier.sql](MiniSupermarket.API/Data/sp_GetRevenueByCashier.sql) tạo Stored Procedure thống kê doanh thu theo `CashierUsername` trên MySQL (`NhatHuy_SweetLand_POS`).
+  - `GET /api/reports/revenue-by-cashier` — gọi `CommandType.StoredProcedure` và ánh xạ vào `CashierRevenueDto` (có xử lý `DBNull.Value`).
+- **`CheckoutController` (`/api/checkout` — Chuẩn ACID với `MySqlTransaction`):**
+  - `POST /api/checkout` — thực thi trọn gói tạo `Orders` (lấy `LAST_INSERT_ID()`), kiểm tra tồn kho, thêm `OrderDetails`, trừ `StockQuantity`, cộng `RewardPoints` trong 1 transaction; tự động `Rollback()` nếu thiếu tồn kho hoặc gặp lỗi.
+  - `DELETE /api/checkout/cancel/{orderId}` — hủy hóa đơn, hoàn trả tồn kho và trừ điểm thưởng đã cộng trong 1 transaction.
