@@ -48,7 +48,7 @@ Mini-SuperMarket-nguyenvonhathuy-2124110215/
 │   ├── Data/
 │   │   ├── sp_GetRevenueByCashier.sql  # Script Stored Procedure báo cáo doanh thu theo thu ngân
 │   │   └── SupermarketDbContext.cs     # DbContext quản lý 6 bảng & HasData (90 bản ghi mẫu)
-│   ├── Migrations/                     # Lịch sử EF Core Migrations (Initial -> SyncSeedData)
+│   ├── Migrations/                     # Lịch sử EF Core Migrations (Initial -> UpdateUsersAdmin01AndPassword123456)
 │   ├── Models/
 │   │   ├── CashierRevenueDto.cs        # DTO báo cáo doanh thu theo thu ngân
 │   │   ├── Category.cs                 # Thực thể Nhóm hàng hóa (1-N với Product)
@@ -70,7 +70,8 @@ Mini-SuperMarket-nguyenvonhathuy-2124110215/
 │   ├── FormProductManagement.cs        # Giao diện Quản lý Sản phẩm & Kho hàng
 │   ├── FormQuickReport.cs              # Giao diện Báo cáo Doanh thu nhanh (Admin)
 │   ├── FormUserManagement.cs           # Giao diện Quản trị Tài khoản & Phân quyền (Admin)
-│   └── SessionManager.cs               # Lưu trữ JwtToken, CurrentUsername, CurrentRole & ApiClientService
+│   ├── SessionManager.cs               # Lưu trữ JwtToken, CurrentUsername, CurrentRole & ApiClientService
+│   └── SweetLandTheme.cs               # Bảng màu Sweet Land 60-30-10 & hàm style DataGridView dùng chung
 │
 ├── Lab05_Tiet1_AdoNet/                 # Console App thực hành ADO.NET Buổi 5
 │   ├── Lab05_Tiet1_AdoNet.csproj       # Project .NET 9.0, MySqlConnector
@@ -176,8 +177,8 @@ Mini-SuperMarket-nguyenvonhathuy-2124110215/
 | Vai trò | Form mở mặc định | Các màn hình được phép truy cập | Quyền hạn bị chặn |
 | :--- | :--- | :--- | :--- |
 | **Admin** | `FormCategoryManagement` | Toàn bộ 6 màn hình (`POS`, `Category`, `Product`, `Customer`, `QuickReport`, `UserManage`) | Không bị chặn (Toàn quyền) |
-| **Cashier** | `FormPOS` | `FormPOS`, `FormCustomerManagement` | Quản lý kho, Danh mục, Sản phẩm, Báo cáo doanh thu, Quản trị tài khoản |
-| **Warehouse** | `FormProductManagement` | `FormProductManagement`, `FormCategoryManagement` | Bán hàng POS, Khách hàng, Báo cáo doanh thu, Quản trị tài khoản |
+| **Cashier** | `FormPOS` | `FormPOS`, `FormCustomerManagement` (thêm/sửa liên hệ, khóa điểm/hạng, ẩn Xóa), `FormProductManagement` (chỉ xem) | Sửa/Xóa Sản phẩm, Danh mục, Báo cáo doanh thu, Quản trị tài khoản |
+| **Warehouse** | `FormProductManagement` | `FormProductManagement`, `FormCategoryManagement` (toàn quyền Thêm/Sửa/Xóa) | Bán hàng POS, Khách hàng, Báo cáo doanh thu, Quản trị tài khoản |
 
 ---
 
