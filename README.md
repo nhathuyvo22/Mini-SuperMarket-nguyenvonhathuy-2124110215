@@ -11,16 +11,17 @@
 ---
 
 ## 🏗️ 1. Mô hình Kiến trúc Hệ thống (Client - Server)
-Dự án được tổ chức theo mô hình phân tầng gồm 2 project độc lập trong cùng một Solution:
+Solution gồm 3 project: hai project ứng dụng theo mô hình Client - Server và một project Console dành riêng cho thực hành ADO.NET Buổi 5:
 * **`MiniSupermarket.API` (Backend):** Dự án ASP.NET Core Web API (.NET 9.0) kết nối cơ sở dữ liệu MySQL (`NhatHuy_SweetLand_POS`) thông qua Entity Framework Core Code-First (`Pomelo.EntityFrameworkCore.MySql`), xử lý nghiệp vụ, xác thực JWT và cung cấp các RESTful API bất đồng bộ (`async/await`, LINQ).
 * **`MiniSupermarket.WinForms` (Frontend Client):** Ứng dụng Windows Forms (.NET 9.0) đóng vai trò giao diện quản lý tại quầy, sử dụng `HttpClient` và `System.Net.Http.Json` kèm JWT Bearer Token để giao tiếp với Web API và hiển thị dữ liệu lên `DataGridView`.
+* **`Lab05_Tiet1_AdoNet` (Console thực hành):** Console App (.NET 9.0) dùng `MySqlConnector` thao tác ADO.NET trực tiếp với MySQL, gồm 3 bài thực hành Tiết 1 và bài mô phỏng Transaction & Rollback Tiết 4.
 
 ---
 
 ## 🛠️ 2. Công nghệ & Công cụ Sử dụng
 * **Ngôn ngữ lập trình:** C# (.NET 9.0)
 * **Backend:** ASP.NET Core Web API, Entity Framework Core 9.0 (Code-First, Migrations, `HasData`, LINQ `async/await`), `PasswordHasher<User>`, JWT Bearer (HS256)
-* **Cơ sở dữ liệu:** MySQL (XAMPP) qua `Pomelo.EntityFrameworkCore.MySql`
+* **Cơ sở dữ liệu:** MySQL (XAMPP) qua `Pomelo.EntityFrameworkCore.MySql` (EF Core) và `MySqlConnector` (ADO.NET)
 * **Frontend:** Windows Forms App (.NET 9.0), `System.Net.Http.Json`
 * **Kiểm thử API:** Swagger UI (`Swashbuckle.AspNetCore`)
 * **Môi trường phát triển:** Visual Studio 2022 / 2026
@@ -30,6 +31,8 @@ Dự án được tổ chức theo mô hình phân tầng gồm 2 project độc
 ## 📂 3. Cấu trúc Solution & Các phân hệ đã hoàn thành
 ```text
 Mini-SuperMarket-nguyenvonhathuy-2124110215/
+│
+├── Mini-SuperMarket-nguyenvonhathuy-2124110215.sln
 │
 ├── MiniSupermarket.API/                # Dự án Backend Web API
 │   ├── Controllers/
@@ -69,23 +72,43 @@ Mini-SuperMarket-nguyenvonhathuy-2124110215/
 │   ├── FormUserManagement.cs           # Giao diện Quản trị Tài khoản & Phân quyền (Admin)
 │   └── SessionManager.cs               # Lưu trữ JwtToken, CurrentUsername, CurrentRole & ApiClientService
 │
+├── Lab05_Tiet1_AdoNet/                 # Console App thực hành ADO.NET Buổi 5
+│   ├── Lab05_Tiet1_AdoNet.csproj       # Project .NET 9.0, MySqlConnector
+│   ├── Program.cs                      # Menu điều hướng 4 bài thực hành
+│   └── Exercises/
+│       ├── Bai1_DemSanPham_Scalar.cs          # ExecuteScalar: đếm sản phẩm
+│       ├── Bai2_CapNhatTonKho_NonQuery.cs     # ExecuteNonQuery + tham số hóa
+│       ├── Bai3_DocDanhSach_DataReader.cs     # ExecuteReader: danh sách sản phẩm
+│       └── Bai4_ThucHanhTransaction.cs        # Mô phỏng Transaction & Rollback
+│
 └── README.md                           # Tài liệu mô tả dự án
 ```
 
 ---
 
 ## 🚀 4. Hướng dẫn Chạy và Kiểm thử Dự án
-### Cách chạy đồng thời cả 2 Project trên Visual Studio
+### Cách chạy đồng thời API và WinForms trên Visual Studio
 1. Bật **MySQL** trong **XAMPP Control Panel** (port `3306`, database `NhatHuy_SweetLand_POS`).
 2. Mở tệp `.sln` bằng Visual Studio.
 3. Nhấp chuột phải vào tên Solution (trên cùng) → chọn **Properties**.
 4. Chọn mục **Startup Project** → tích chọn **Multiple startup projects**.
-5. Thiết lập cột Action cho cả 2 project thành **Start**:
+5. Thiết lập cột Action của hai project ứng dụng thành **Start**:
    - `MiniSupermarket.API` → `Start`
    - `MiniSupermarket.WinForms` → `Start`
+   - `Lab05_Tiet1_AdoNet` → `None` (chạy riêng khi thực hành)
 6. Nhấn **Apply** → **OK**, sau đó nhấn **F5** để khởi chạy đồng thời Web API (Swagger UI) và giao diện WinForms.
 
 *Lưu ý:* Đảm bảo cổng trong `BaseAddress` (`https://localhost:7122/api/`) ở các Form WinForms trùng khớp với cổng HTTPS đang chạy của `MiniSupermarket.API` trong `launchSettings.json`.
+
+### Cách chạy Console thực hành Buổi 5 (Tiết 1 và Tiết 4)
+1. Bật MySQL, bảo đảm database đã được tạo và cấu hình kết nối phù hợp với môi trường thực hành.
+2. Mở terminal tại thư mục solution và chạy:
+
+   ```powershell
+   dotnet run --project Lab05_Tiet1_AdoNet
+   ```
+
+3. Chọn bài 1, 2, 3 hoặc 4 từ menu Console. Bài 2 cập nhật tồn kho thực tế; chỉ kiểm thử trên dữ liệu thực hành. Bài 4 mô phỏng lỗi và hoàn tác thay đổi bằng `Rollback()`.
 
 ---
 
