@@ -167,7 +167,7 @@ namespace MiniSupermarket.WinForms
             btnResetPassword.ForeColor = SweetLandTheme.IvoryWhite;
             btnResetPassword.Location = new Point(16, 390);
             btnResetPassword.Size = new Size(316, 36);
-            btnResetPassword.Text = "Đặt lại mật khẩu (123456)";
+            btnResetPassword.Text = "Đặt lại mật khẩu";
             btnResetPassword.UseVisualStyleBackColor = false;
             btnResetPassword.Click += btnResetPassword_Click;
 

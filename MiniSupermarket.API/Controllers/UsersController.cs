@@ -111,22 +111,27 @@ namespace MiniSupermarket.API.Controllers
 
         // PUT: api/users/{id}/reset-password
         [HttpPut("{id:int}/reset-password")]
-        public async Task<IActionResult> ResetPassword(int id, [FromBody] ResetPasswordDto? request)
+        public async Task<IActionResult> ResetPassword(int id, [FromBody] ResetPasswordDto request)
         {
+            var admin = await _context.Users.AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Username == User.Identity!.Name && u.IsActive && u.Role == "Admin");
+            if (admin == null)
+                return Forbid();
+
             var user = await _context.Users.FindAsync(id);
             if (user == null)
-            {
                 return NotFound(new { message = $"Không tìm thấy tài khoản ID = {id}." });
-            }
 
-            string newPassword = string.IsNullOrWhiteSpace(request?.NewPassword)
-                ? "123456"
-                : request.NewPassword;
+            if (user.UserId == admin.UserId)
+                return BadRequest(new { message = "Hãy dùng chức năng Đổi mật khẩu cá nhân." });
 
-            user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
+            var error = PasswordPolicy.Validate(request.NewPassword, request.ConfirmPassword);
+            if (error != null)
+                return BadRequest(new { message = error });
+
+            user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword!);
             await _context.SaveChangesAsync();
-
-            return Ok(new { message = $"Đã đặt lại mật khẩu cho '{user.Username}' thành '{newPassword}'." });
+            return Ok(new { message = $"Đã đặt lại mật khẩu cho '{user.Username}'." });
         }
 
         // PUT: api/users/{id}/toggle-lock
@@ -171,8 +176,4 @@ namespace MiniSupermarket.API.Controllers
         public string Role { get; set; } = "Cashier";
     }
 
-    public class ResetPasswordDto
-    {
-        public string? NewPassword { get; set; }
-    }
 }

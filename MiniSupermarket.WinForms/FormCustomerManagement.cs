@@ -9,6 +9,13 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormCustomerManagement : Form
     {
+        private const int PageSize = 5;
+        private int _currentPage = 1;
+        private int _totalPages;
+        private int _totalItems;
+        private string _activeKeyword = string.Empty;
+        private bool _isLoading;
+
         public FormCustomerManagement()
         {
             InitializeComponent();
@@ -64,19 +71,77 @@ namespace MiniSupermarket.WinForms
             await LoadCustomersAsync();
         }
 
-        private async Task LoadCustomersAsync()
+        private async Task LoadCustomersAsync(int? pageNumber = null, string? keyword = null)
         {
+            if (_isLoading) return;
+
+            int requestedPage = pageNumber ?? _currentPage;
+            string requestedKeyword = keyword ?? _activeKeyword;
+
+            _isLoading = true;
+            UpdatePagingControls();
             try
             {
-                var customers = await ApiClientService.Client.GetFromJsonAsync<List<CustomerDto>>("customers");
-                dgvCustomers.DataSource = customers;
+                var response = await FetchCustomersPageAsync(requestedPage, requestedKeyword);
+                int validPage = Math.Max(1, response.TotalPages);
+                if (requestedPage > validPage)
+                {
+                    response = await FetchCustomersPageAsync(validPage, requestedKeyword);
+                }
+
+                _currentPage = response.CurrentPage;
+                _totalPages = response.TotalPages;
+                _totalItems = response.TotalItems;
+                _activeKeyword = requestedKeyword;
+
+                dgvCustomers.DataSource = response.Items;
                 ConfigureCustomerGridColumns();
+                dgvCustomers.ClearSelection();
+                ClearInputs();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi",
+                MessageBox.Show("Lỗi nạp khách hàng: " + ex.Message, "Lỗi",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            finally
+            {
+                _isLoading = false;
+                UpdatePagingControls();
+            }
+        }
+
+        private async Task<PagedResult<CustomerDto>> FetchCustomersPageAsync(int pageNumber, string keyword)
+        {
+            string url = $"customers/paged?keyword={Uri.EscapeDataString(keyword)}&pageNumber={pageNumber}&pageSize={PageSize}";
+            return await ApiClientService.Client.GetFromJsonAsync<PagedResult<CustomerDto>>(url)
+                ?? throw new InvalidOperationException("API không trả về dữ liệu phân trang.");
+        }
+
+        private void UpdatePagingControls()
+        {
+            lblPaging.Text = $"Trang {(_totalPages == 0 ? 0 : _currentPage)} / {_totalPages}  |  {_totalItems} KH";
+            btnPrev.Enabled = !_isLoading && _currentPage > 1;
+            btnNext.Enabled = !_isLoading && _currentPage < _totalPages;
+            btnSearch.Enabled = !_isLoading;
+            btnLoad.Enabled = !_isLoading;
+            dgvCustomers.Enabled = !_isLoading;
+
+            bool isAdmin = SessionManager.CurrentRole == "Admin";
+            bool isCashier = SessionManager.CurrentRole == "Cashier";
+            btnAdd.Enabled = !_isLoading && (isAdmin || isCashier);
+            btnUpdate.Enabled = !_isLoading && (isAdmin || isCashier);
+            btnDelete.Enabled = !_isLoading && isAdmin;
+        }
+
+        private async void btnPrev_Click(object? sender, EventArgs e)
+        {
+            if (_currentPage > 1) await LoadCustomersAsync(_currentPage - 1);
+        }
+
+        private async void btnNext_Click(object? sender, EventArgs e)
+        {
+            if (_currentPage < _totalPages) await LoadCustomersAsync(_currentPage + 1);
         }
 
         private void ConfigureCustomerGridColumns()
@@ -128,8 +193,7 @@ namespace MiniSupermarket.WinForms
         private async void btnLoad_Click(object? sender, EventArgs e)
         {
             txtKeyword.Clear();
-            ClearInputs();
-            await LoadCustomersAsync();
+            await LoadCustomersAsync(1, string.Empty);
         }
 
         private void dgvCustomers_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -288,31 +352,7 @@ namespace MiniSupermarket.WinForms
 
         private async void btnSearch_Click(object? sender, EventArgs e)
         {
-            try
-            {
-                string keyword = txtKeyword.Text.Trim();
-                if (string.IsNullOrWhiteSpace(keyword))
-                {
-                    await LoadCustomersAsync();
-                    return;
-                }
-
-                string url = $"customers/search?keyword={Uri.EscapeDataString(keyword)}";
-                var customers = await ApiClientService.Client.GetFromJsonAsync<List<CustomerDto>>(url);
-                dgvCustomers.DataSource = customers;
-                ConfigureCustomerGridColumns();
-
-                if (customers == null || customers.Count == 0)
-                {
-                    MessageBox.Show("Không tìm thấy khách hàng phù hợp!", "Thông báo",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Lỗi tìm kiếm: " + ex.Message, "Lỗi",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            await LoadCustomersAsync(1, txtKeyword.Text.Trim());
         }
 
         private void ClearInputs()
@@ -323,6 +363,15 @@ namespace MiniSupermarket.WinForms
             txtAddress.Clear();
             nudRewardPoints.Value = 0;
             cboMembershipRank.SelectedIndex = 0;
+        }
+
+        public class PagedResult<T>
+        {
+            public int CurrentPage { get; set; }
+            public int PageSize { get; set; }
+            public int TotalItems { get; set; }
+            public int TotalPages { get; set; }
+            public List<T> Items { get; set; } = new();
         }
 
         public class CustomerDto

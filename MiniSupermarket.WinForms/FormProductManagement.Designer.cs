@@ -11,6 +11,10 @@ namespace MiniSupermarket.WinForms
         private ComboBox cboFilterCategory = null!;
         private Button btnSearch = null!;
         private DataGridView dgvProducts = null!;
+        private FlowLayoutPanel panelPaging = null!;
+        private Button btnPrev = null!;
+        private Label lblPaging = null!;
+        private Button btnNext = null!;
         private Panel panelDetails = null!;
         private Label lblDetailTitle = null!;
         private Label lblId = null!;
@@ -56,6 +60,10 @@ namespace MiniSupermarket.WinForms
             cboFilterCategory = new ComboBox();
             btnSearch = new Button();
             dgvProducts = new DataGridView();
+            panelPaging = new FlowLayoutPanel();
+            btnPrev = new Button();
+            lblPaging = new Label();
+            btnNext = new Button();
             panelDetails = new Panel();
             lblDetailTitle = new Label();
             lblId = new Label();
@@ -143,6 +151,48 @@ namespace MiniSupermarket.WinForms
             dgvProducts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvProducts.CellClick += dgvProducts_CellClick;
             dgvProducts.CellFormatting += dgvProducts_CellFormatting;
+
+            // panelPaging
+            panelPaging.BackColor = SweetLandTheme.IvoryWhite;
+            panelPaging.Dock = DockStyle.Bottom;
+            panelPaging.Height = 48;
+            panelPaging.Padding = new Padding(12, 7, 12, 7);
+            panelPaging.WrapContents = false;
+            panelPaging.FlowDirection = FlowDirection.LeftToRight;
+            panelPaging.Controls.Add(btnPrev);
+            panelPaging.Controls.Add(lblPaging);
+            panelPaging.Controls.Add(btnNext);
+
+            btnPrev.Text = "Trang trước";
+            btnPrev.Size = new Size(105, 32);
+            btnPrev.Margin = new Padding(0, 0, 8, 0);
+            btnPrev.BackColor = SweetLandTheme.BlushLight;
+            btnPrev.ForeColor = SweetLandTheme.CacaoDark;
+            btnPrev.FlatStyle = FlatStyle.Flat;
+            btnPrev.FlatAppearance.BorderColor = SweetLandTheme.SoftBorder;
+            btnPrev.Cursor = Cursors.Hand;
+            btnPrev.UseVisualStyleBackColor = false;
+            btnPrev.Enabled = false;
+            btnPrev.Click += btnPrev_Click;
+
+            lblPaging.Text = "Trang 0 / 0  |  0 SP";
+            lblPaging.Size = new Size(168, 32);
+            lblPaging.Margin = new Padding(0, 0, 8, 0);
+            lblPaging.ForeColor = SweetLandTheme.CacaoDark;
+            lblPaging.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblPaging.TextAlign = ContentAlignment.MiddleCenter;
+
+            btnNext.Text = "Trang sau";
+            btnNext.Size = new Size(105, 32);
+            btnNext.Margin = new Padding(0);
+            btnNext.BackColor = SweetLandTheme.BlushLight;
+            btnNext.ForeColor = SweetLandTheme.CacaoDark;
+            btnNext.FlatStyle = FlatStyle.Flat;
+            btnNext.FlatAppearance.BorderColor = SweetLandTheme.SoftBorder;
+            btnNext.Cursor = Cursors.Hand;
+            btnNext.UseVisualStyleBackColor = false;
+            btnNext.Enabled = false;
+            btnNext.Click += btnNext_Click;
 
             // panelDetails (Right 335px)
             panelDetails.AutoScroll = true;
@@ -323,6 +373,7 @@ namespace MiniSupermarket.WinForms
             BackColor = SweetLandTheme.MilkCream;
             ClientSize = new Size(1034, 621);
             Controls.Add(dgvProducts);
+            Controls.Add(panelPaging);
             Controls.Add(panelDetails);
             Controls.Add(panelTopSearch);
             Name = "FormProductManagement";

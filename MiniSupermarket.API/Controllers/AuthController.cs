@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -77,6 +78,31 @@ namespace MiniSupermarket.API.Controllers
         }
 
         // Tạo JWT Token sử dụng HS256
+        // PUT: api/auth/change-password
+        [Authorize]
+        [HttpPut("change-password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto request)
+        {
+            var username = User.Identity?.Name;
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username && u.IsActive);
+            if (user == null)
+                return Unauthorized(new { message = "Tài khoản không còn hoạt động." });
+
+            if (string.IsNullOrWhiteSpace(request.CurrentPassword) ||
+                _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.CurrentPassword) == PasswordVerificationResult.Failed)
+                return BadRequest(new { message = "Mật khẩu hiện tại không đúng." });
+
+            var error = PasswordPolicy.Validate(request.NewPassword, request.ConfirmPassword);
+            if (error != null)
+                return BadRequest(new { message = error });
+            if (string.Equals(request.CurrentPassword, request.NewPassword, StringComparison.Ordinal))
+                return BadRequest(new { message = "Mật khẩu mới phải khác mật khẩu hiện tại." });
+
+            user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword!);
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Đổi mật khẩu thành công." });
+        }
+
         private string GenerateJwtToken(string username, string role)
         {
             var tokenHandler = new JwtSecurityTokenHandler();

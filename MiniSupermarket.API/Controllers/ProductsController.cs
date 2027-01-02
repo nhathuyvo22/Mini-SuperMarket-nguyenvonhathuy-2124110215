@@ -54,6 +54,75 @@ namespace MiniSupermarket.API.Controllers
             return Ok(list);
         }
 
+        // GET: api/products/paged?keyword=Oreo&categoryId=8&pageNumber=1&pageSize=5
+        [HttpGet("paged")]
+        [Authorize(Roles = "Admin,Warehouse,Cashier")]
+        public async Task<IActionResult> GetPagedProducts(
+            [FromQuery] string? keyword,
+            [FromQuery] int? categoryId,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 5)
+        {
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1 || pageSize > 50) pageSize = 5;
+
+            var query = _context.Products
+                .Include(p => p.Category)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string search = keyword.Trim();
+                query = query.Where(p =>
+                    p.Barcode.Contains(search) ||
+                    p.ProductName.Contains(search) ||
+                    p.Origin.Contains(search));
+            }
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(p => p.CategoryId == categoryId.Value);
+            }
+
+            int totalItems = await query.CountAsync();
+            int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+
+            // An out-of-range page is empty; avoid overflowing Skip for very large input.
+            var items = new List<ProductItemDto>();
+            if (pageNumber <= totalPages)
+            {
+                items = await query
+                    .OrderBy(p => p.ProductId)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .Select(p => new ProductItemDto
+                    {
+                        ProductId = p.ProductId,
+                        Barcode = p.Barcode,
+                        ProductName = p.ProductName,
+                        CategoryId = p.CategoryId,
+                        CategoryName = p.Category != null ? p.Category.CategoryName : string.Empty,
+                        CostPrice = p.CostPrice,
+                        SellingPrice = p.SellingPrice,
+                        StockQuantity = p.StockQuantity,
+                        Unit = p.Unit,
+                        Origin = p.Origin,
+                        ExpiryDate = p.ExpiryDate
+                    })
+                    .ToListAsync();
+            }
+
+            return Ok(new PagedResult<ProductItemDto>
+            {
+                CurrentPage = pageNumber,
+                PageSize = pageSize,
+                TotalItems = totalItems,
+                TotalPages = totalPages,
+                Items = items
+            });
+        }
+
         // GET: api/products/barcode/{barcode}
         [HttpGet("barcode/{barcode}")]
         [Authorize(Roles = "Admin,Warehouse,Cashier")]

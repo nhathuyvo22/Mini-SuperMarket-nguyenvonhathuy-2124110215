@@ -30,6 +30,49 @@ namespace MiniSupermarket.API.Controllers
             return Ok(customers);
         }
 
+        // GET: api/customers/paged?pageNumber=1&pageSize=5
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPagedCustomers(
+            [FromQuery] string? keyword,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 5)
+        {
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1 || pageSize > 50) pageSize = 5;
+
+            var query = _context.Customers.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string search = keyword.Trim();
+                query = query.Where(c =>
+                    c.CustomerName.Contains(search) ||
+                    c.PhoneNumber.Contains(search));
+            }
+
+            int totalItems = await query.CountAsync();
+            int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+
+            var items = new List<Customer>();
+            if (pageNumber <= totalPages)
+            {
+                items = await query
+                    .OrderByDescending(c => c.RewardPoints)
+                    .ThenBy(c => c.CustomerId)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+            }
+
+            return Ok(new PagedResult<Customer>
+            {
+                CurrentPage = pageNumber,
+                PageSize = pageSize,
+                TotalItems = totalItems,
+                TotalPages = totalPages,
+                Items = items
+            });
+        }
+
         // GET: api/customers/1
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)

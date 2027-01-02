@@ -204,3 +204,47 @@ Mini-SuperMarket-nguyenvonhathuy-2124110215/
 - **`CheckoutController` (`/api/checkout` — Chuẩn ACID với `MySqlTransaction`):**
   - `POST /api/checkout` — thực thi trọn gói tạo `Orders` (lấy `LAST_INSERT_ID()`), kiểm tra tồn kho, thêm `OrderDetails`, trừ `StockQuantity`, cộng `RewardPoints` trong 1 transaction; tự động `Rollback()` nếu thiếu tồn kho hoặc gặp lỗi.
   - `DELETE /api/checkout/cancel/{orderId}` — hủy hóa đơn, hoàn trả tồn kho và trừ điểm thưởng đã cộng trong 1 transaction.
+
+### 3. Bài tập mở rộng Buổi 5
+- Báo cáo theo khoảng ngày: `GET /api/reports/revenue-by-date-range?fromDate=2026-11-27&toDate=2026-12-26`.
+- Top 5 sản phẩm bán chạy: `GET /api/reports/top-5-products`; dùng [sp_ReportsExtended.sql](MiniSupermarket.API/Data/sp_ReportsExtended.sql).
+- Danh sách và chi tiết đơn hàng: `GET /api/orders?keyword=...`, `GET /api/orders/{orderId}/details`; tích hợp `FormOrderManagement` cho Admin và Cashier.
+
+---
+
+## Buổi 6: Entity Framework Core nâng cao, phân trang LINQ & tích hợp WinForms
+
+### 1. Backend – Tiết 1, 2 và 3
+- `Models/PagedResponseDto.cs`: `PagedResult<T>` gồm `CurrentPage`, `PageSize`, `TotalItems`, `TotalPages`, `Items`; `ProductItemDto` giữ đầy đủ trường của Sweet Land (mã vạch, danh mục, giá nhập/bán, tồn kho, đơn vị, xuất xứ, hạn sử dụng).
+- `GET /api/products/paged?keyword=Oreo&categoryId=8&pageNumber=1&pageSize=5`: lọc tên/mã vạch/xuất xứ và danh mục, sử dụng `Include`, `AsNoTracking`, `CountAsync`, `OrderBy(ProductId)`, `Skip`, `Take` và DTO projection. JWT dành cho Admin, Warehouse, Cashier.
+- Mặc định trang 1, 5 dòng/trang; `pageSize` hợp lệ từ 1–50. Tham số ngoài phạm vi được chuẩn hóa; trang vượt giới hạn trả danh sách rỗng. Các endpoint danh sách, tìm kiếm và CRUD cũ được giữ nguyên.
+- EF Core/Pomelo chuyển phân trang thành `LIMIT / OFFSET` trên MySQL, không tải toàn bộ bảng để phân trang ở client.
+
+### 2. WinForms – Tiết 4 và 5
+- Tái sử dụng `ApiClientService` và JWT từ `SessionManager.cs` (HTTPS `localhost:7122/api/`), không tạo thêm HttpClient.
+- `FormProductManagement`: nút Trang trước/Trang sau, hiển thị số trang/tổng sản phẩm, tìm kiếm và lọc danh mục luôn bắt đầu ở trang 1; chuyển trang giữ bộ lọc, CRUD tải lại đúng trang và lùi về trang hợp lệ nếu cần.
+- Giữ giao diện Sweet Land, cảnh báo tồn kho/hạn sử dụng và quyền Admin/Warehouse quản lý, Cashier chỉ xem.
+
+### 3. Bài tập mở rộng
+- 6.1: `GET /api/customers/paged?pageNumber=1&pageSize=5`: thứ tự `RewardPoints DESC, CustomerId ASC`, hỗ trợ tìm theo tên/số điện thoại; dùng lại `PagedResult<T>`, quyền Admin/Cashier.
+- 6.2: lọc nhóm hàng bằng ComboBox kết hợp phân trang sản phẩm.
+- Bổ sung ngoài đề: `FormCustomerManagement` có phân trang tương tự sản phẩm, giữ quyền Admin/Cashier và các thao tác quản lý hiện có.
+
+### 4. Hoàn thiện dữ liệu mẫu & quản trị tài khoản
+- Migration `20270102095512_UpdateCustomerSampleStreetAddresses` cập nhật 15 địa chỉ mẫu theo dạng số nhà, tên đường, phường, TP. Hồ Chí Minh. Đường/phường tham khảo [danh sách hành chính TP.HCM sau sáp nhập](https://tphcm.chinhphu.vn/dia-chi-tru-so-168-phuong-xa-moi-o-tphcm-tu-ngay-1-7-101250626094828113.htm); số nhà chỉ là dữ liệu minh họa. Chỉ cập nhật địa chỉ còn khớp dữ liệu mẫu cũ, không thay đổi schema hay trường khác.
+- `PUT /api/users/{id}/reset-password`: Admin đặt mật khẩu mới cho tài khoản khác, yêu cầu xác nhận; không tự gán mật khẩu mặc định và không trả mật khẩu trong phản hồi.
+- `PUT /api/auth/change-password`: xác thực JWT và mật khẩu hiện tại của chính tài khoản; mật khẩu mới 8–128 ký tự, xác nhận trùng khớp, lưu bằng `PasswordHasher<User>`.
+- `FormUserManagement`: hộp thoại mật khẩu dùng ô nhập che ký tự; chọn chính tài khoản hiện tại sẽ yêu cầu mật khẩu cũ. Dấu chấm xanh chỉ đánh dấu phiên đăng nhập hiện tại, không sửa username.
+
+### 5. Kiểm thử thực tế
+| Hạng mục | Kết quả |
+| :--- | :--- |
+| Build solution | 3 project build thành công, 0 lỗi; còn cảnh báo NuGet NU1902 cũ của MySqlConnector 2.4.0 trong Console |
+| API sản phẩm phân trang | 7 ca đạt; 15 sản phẩm, 3 trang, trang 2 ID 6–10; tìm Oreo đúng, lọc kết hợp, tham số sai/trang vượt giới hạn và JWT 401 đúng |
+| WinForms sản phẩm | Kiểm thử chuyển trang, tìm kiếm, lọc; thêm sản phẩm mẫu 15→16 (4 trang), sửa tồn kho, xóa về 15 (3 trang) |
+| API khách hàng phân trang | 9 ca đạt; 15 khách, 3 trang; điểm trang đầu 500, 350, 220, 182, 180; khớp thứ tự MySQL; Cashier 200, Warehouse 403, không token 401 |
+| WinForms khách hàng | Kiểm tra hiển thị 15 khách qua giao diện phân trang |
+| Địa chỉ mẫu | 15/15 địa chỉ khớp seed và MySQL; các trường khác giữ nguyên |
+| API mật khẩu | 18 kiểm tra đạt bằng tài khoản tạm; kiểm tra xác thực, phân quyền, độ dài, xác nhận, từ chối mật khẩu cũ và đăng nhập bằng mật khẩu mới; đã dọn tài khoản tạm, tài khoản cũ không đổi |
+
+**Cách kiểm tra lại:** Bật MySQL trong XAMPP, chạy API và WinForms cùng lúc. Đăng nhập bằng tài khoản mẫu (hoặc mật khẩu đã thay đổi), mở Quản lý sản phẩm/Khách hàng rồi dùng nút phân trang; với Swagger, đăng nhập rồi Authorize JWT trước khi gọi hai endpoint paged. Dữ liệu thực tế có thể khác dữ liệu seed sau các lượt thử CRUD.

@@ -76,6 +76,22 @@ namespace MiniSupermarket.WinForms
                 e.CellStyle.ForeColor = SweetLandTheme.DangerRed;
             }
 
+            if (e.ColumnIndex >= 0 && dgvUsers.Columns[e.ColumnIndex].Name == "Username")
+            {
+                bool currentSessionUser = string.Equals(user.Username, SessionManager.CurrentUsername, StringComparison.OrdinalIgnoreCase);
+                dgvUsers.Rows[e.RowIndex].Cells[e.ColumnIndex].ToolTipText = currentSessionUser
+                    ? "Đang đăng nhập trên phiên làm việc này"
+                    : string.Empty;
+
+                if (currentSessionUser)
+                {
+                    e.Value = $"● {user.Username}";
+                    e.FormattingApplied = true;
+                    e.CellStyle!.ForeColor = SweetLandTheme.SuccessGreen;
+                    e.CellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+                }
+            }
+
             if (dgvUsers.Columns[e.ColumnIndex].Name == "Role")
             {
                 e.CellStyle!.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
@@ -202,33 +218,19 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        private async void btnResetPassword_Click(object? sender, EventArgs e)
+        private void btnResetPassword_Click(object? sender, EventArgs e)
         {
-            if (dgvUsers.CurrentRow == null)
+            if (!_selectedUserId.HasValue || string.IsNullOrWhiteSpace(txtUsername.Text))
             {
                 MessageBox.Show("Vui lòng chọn tài khoản trên bảng!", "Cảnh báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int id = Convert.ToInt32(dgvUsers.CurrentRow.Cells["Id"].Value);
-            string username = dgvUsers.CurrentRow.Cells["Username"].Value?.ToString() ?? string.Empty;
-
-            if (MessageBox.Show($"Bạn có chắc chắn muốn đặt lại mật khẩu của '{username}' về '123456'?", "Xác nhận",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                var res = await ApiClientService.Client.PutAsJsonAsync($"users/{id}/reset-password", new { NewPassword = "123456" });
-                if (res.IsSuccessStatusCode)
-                {
-                    MessageBox.Show($"Đã đặt lại mật khẩu cho '{username}' về '123456'!", "Thông báo",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                else
-                {
-                    MessageBox.Show("Không thể đặt lại mật khẩu!", "Lỗi",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
-            }
+            string username = txtUsername.Text;
+            bool isSelf = string.Equals(username, SessionManager.CurrentUsername, StringComparison.OrdinalIgnoreCase);
+            using var dialog = new FormPasswordDialog(username, isSelf, _selectedUserId.Value);
+            dialog.ShowDialog(this);
         }
 
         private async void btnToggleLock_Click(object? sender, EventArgs e)

@@ -11,6 +11,14 @@ namespace MiniSupermarket.WinForms
     {
         private static readonly Color WarningCellBack = ColorTranslator.FromHtml("#FEF3C7");
 
+        private const int PageSize = 5;
+        private int _currentPage = 1;
+        private int _totalPages;
+        private int _totalItems;
+        private string _activeKeyword = string.Empty;
+        private int _activeCategoryId;
+        private bool _isLoading;
+
         public FormProductManagement()
         {
             InitializeComponent();
@@ -87,19 +95,80 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        private async Task LoadProductsAsync()
+        private async Task LoadProductsAsync(int? pageNumber = null, string? keyword = null, int? categoryId = null)
         {
+            if (_isLoading) return;
+
+            int requestedPage = pageNumber ?? _currentPage;
+            string requestedKeyword = keyword ?? _activeKeyword;
+            int requestedCategoryId = categoryId ?? _activeCategoryId;
+
+            _isLoading = true;
+            UpdatePagingControls();
             try
             {
-                var products = await ApiClientService.Client.GetFromJsonAsync<List<ProductItemDto>>("products");
-                dgvProducts.DataSource = products;
+                var response = await FetchProductsPageAsync(requestedPage, requestedKeyword, requestedCategoryId);
+                // If a delete or filter leaves the current page outside the range, return to the last available page.
+                int validPage = Math.Max(1, response.TotalPages);
+                if (requestedPage > validPage)
+                {
+                    response = await FetchProductsPageAsync(validPage, requestedKeyword, requestedCategoryId);
+                }
+
+                _currentPage = response.CurrentPage;
+                _totalPages = response.TotalPages;
+                _totalItems = response.TotalItems;
+                _activeKeyword = requestedKeyword;
+                _activeCategoryId = requestedCategoryId;
+
+                dgvProducts.DataSource = response.Items;
                 ConfigureProductGridColumns();
+                dgvProducts.ClearSelection();
+                ClearInputs();
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi nạp sản phẩm: " + ex.Message, "Lỗi",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            finally
+            {
+                _isLoading = false;
+                UpdatePagingControls();
+            }
+        }
+
+        private async Task<PagedResult<ProductItemDto>> FetchProductsPageAsync(
+            int pageNumber, string keyword, int categoryId)
+        {
+            string url = $"products/paged?keyword={Uri.EscapeDataString(keyword)}&categoryId={categoryId}&pageNumber={pageNumber}&pageSize={PageSize}";
+            return await ApiClientService.Client.GetFromJsonAsync<PagedResult<ProductItemDto>>(url)
+                ?? throw new InvalidOperationException("API không trả về dữ liệu phân trang.");
+        }
+
+        private void UpdatePagingControls()
+        {
+            lblPaging.Text = $"Trang {(_totalPages == 0 ? 0 : _currentPage)} / {_totalPages}  |  {_totalItems} SP";
+            btnPrev.Enabled = !_isLoading && _currentPage > 1;
+            btnNext.Enabled = !_isLoading && _currentPage < _totalPages;
+            btnSearch.Enabled = !_isLoading;
+            btnLoad.Enabled = !_isLoading;
+            dgvProducts.Enabled = !_isLoading;
+
+            bool canManage = SessionManager.CurrentRole == "Admin" || SessionManager.CurrentRole == "Warehouse";
+            btnAdd.Enabled = !_isLoading && canManage;
+            btnUpdate.Enabled = !_isLoading && canManage;
+            btnDelete.Enabled = !_isLoading && canManage;
+        }
+
+        private async void btnPrev_Click(object? sender, EventArgs e)
+        {
+            if (_currentPage > 1) await LoadProductsAsync(_currentPage - 1);
+        }
+
+        private async void btnNext_Click(object? sender, EventArgs e)
+        {
+            if (_currentPage < _totalPages) await LoadProductsAsync(_currentPage + 1);
         }
 
         private void ConfigureProductGridColumns()
@@ -174,26 +243,14 @@ namespace MiniSupermarket.WinForms
             {
                 cboFilterCategory.SelectedIndex = 0;
             }
-            ClearInputs();
-            await LoadProductsAsync();
+            await LoadProductsAsync(1, string.Empty, 0);
         }
 
         private async void btnSearch_Click(object? sender, EventArgs e)
         {
-            try
-            {
-                string keyword = txtSearchBarcode.Text.Trim();
-                int categoryId = cboFilterCategory.SelectedValue is int cid ? cid : 0;
-                string url = $"products/search?keyword={Uri.EscapeDataString(keyword)}&categoryId={categoryId}";
-                var products = await ApiClientService.Client.GetFromJsonAsync<List<ProductItemDto>>(url);
-                dgvProducts.DataSource = products;
-                ConfigureProductGridColumns();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Lỗi tìm kiếm sản phẩm: " + ex.Message, "Lỗi",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            string keyword = txtSearchBarcode.Text.Trim();
+            int categoryId = cboFilterCategory.SelectedValue is int cid ? cid : 0;
+            await LoadProductsAsync(1, keyword, categoryId);
         }
 
         private void dgvProducts_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -343,6 +400,15 @@ namespace MiniSupermarket.WinForms
             txtUnit.Text = "Gói";
             if (cboOrigin.Items.Count > 0) cboOrigin.SelectedIndex = 0;
             dtpExpiryDate.Value = DateTime.Today.AddMonths(6);
+        }
+
+        public class PagedResult<T>
+        {
+            public int CurrentPage { get; set; }
+            public int PageSize { get; set; }
+            public int TotalItems { get; set; }
+            public int TotalPages { get; set; }
+            public List<T> Items { get; set; } = new();
         }
 
         public class ProductItemDto
