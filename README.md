@@ -7,6 +7,7 @@
 > - **Buổi 3:** Tích hợp CSDL quan hệ (MySQL) và Entity Framework Core Code-First, Migrations & phân hệ Customers
 > - **Buổi 4:** Thiết kế kiến trúc WinForms Single-Form Shell (`FormMainShell`), nhúng Form động & Điều hướng phân quyền RBAC (`Admin / Cashier / Warehouse`)
 > - **Buổi 5:** ADO.NET nâng cao (`MySqlConnector`), Stored Procedure (`sp_GetRevenueByCashier`) & Giao dịch POS Checkout (`MySqlTransaction` chuẩn ACID)
+> - **Buổi 6:** Entity Framework Core nâng cao, phân trang LINQ kết hợp WinForms & hoàn thiện quản lý sản phẩm/khách hàng
 
 ---
 
