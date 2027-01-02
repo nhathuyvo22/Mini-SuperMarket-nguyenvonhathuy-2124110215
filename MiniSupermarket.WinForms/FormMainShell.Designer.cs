@@ -7,6 +7,7 @@ namespace MiniSupermarket.WinForms
         private Panel panelSidebar = null!;
         private Label lblLogo = null!;
         private Button btnPOS = null!;
+        private Button btnOrders = null!;
         private Button btnCategory = null!;
         private Button btnProduct = null!;
         private Button btnCustomer = null!;
@@ -33,6 +34,7 @@ namespace MiniSupermarket.WinForms
             panelSidebar = new Panel();
             lblLogo = new Label();
             btnPOS = new Button();
+            btnOrders = new Button();
             btnCategory = new Button();
             btnProduct = new Button();
             btnCustomer = new Button();
@@ -72,11 +74,12 @@ namespace MiniSupermarket.WinForms
 
             // Helper setup for sidebar buttons
             ConfigureSidebarButton(btnPOS, "btnPOS", "🛒  Bán hàng (POS)", 1, btnPOS_Click);
-            ConfigureSidebarButton(btnCategory, "btnCategory", "📂  Quản lý Danh mục", 2, btnCategory_Click);
-            ConfigureSidebarButton(btnProduct, "btnProduct", "📦  Quản lý Sản phẩm", 3, btnProduct_Click);
-            ConfigureSidebarButton(btnCustomer, "btnCustomer", "👥  Quản lý Khách hàng", 4, btnCustomer_Click);
-            ConfigureSidebarButton(btnReports, "btnReports", "📊  Báo cáo Doanh thu", 5, btnReports_Click);
-            ConfigureSidebarButton(btnUserManage, "btnUserManage", "🛡  Quản trị Tài khoản", 6, btnUserManage_Click);
+            ConfigureSidebarButton(btnOrders, "btnOrders", "🧾  Xem đơn hàng", 2, btnOrders_Click);
+            ConfigureSidebarButton(btnCategory, "btnCategory", "📂  Quản lý Danh mục", 3, btnCategory_Click);
+            ConfigureSidebarButton(btnProduct, "btnProduct", "📦  Quản lý Sản phẩm", 4, btnProduct_Click);
+            ConfigureSidebarButton(btnCustomer, "btnCustomer", "👥  Quản lý Khách hàng", 5, btnCustomer_Click);
+            ConfigureSidebarButton(btnReports, "btnReports", "📊  Báo cáo Doanh thu", 6, btnReports_Click);
+            ConfigureSidebarButton(btnUserManage, "btnUserManage", "🛡  Quản trị Tài khoản", 7, btnUserManage_Click);
 
             // panelUserFooter
             panelUserFooter.BackColor = Color.FromArgb(253, 242, 245);
@@ -110,6 +113,7 @@ namespace MiniSupermarket.WinForms
             panelSidebar.Controls.Add(btnCustomer);
             panelSidebar.Controls.Add(btnProduct);
             panelSidebar.Controls.Add(btnCategory);
+            panelSidebar.Controls.Add(btnOrders);
             panelSidebar.Controls.Add(btnPOS);
             panelSidebar.Controls.Add(lblLogo);
             panelSidebar.Controls.Add(panelUserFooter);

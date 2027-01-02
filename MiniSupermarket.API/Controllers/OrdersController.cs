@@ -18,6 +18,76 @@ namespace MiniSupermarket.API.Controllers
             _context = context;
         }
 
+        // GET: api/orders?keyword=...
+        [HttpGet]
+        [Authorize(Roles = "Admin,Cashier")]
+        public async Task<IActionResult> GetAll([FromQuery] string? keyword)
+        {
+            var query = _context.Orders
+                .Include(o => o.Customer)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string kw = keyword.Trim();
+                query = query.Where(o =>
+                    o.OrderCode.Contains(kw) ||
+                    o.CashierUsername.Contains(kw) ||
+                    (o.Customer != null && (o.Customer.CustomerName.Contains(kw) || o.Customer.PhoneNumber.Contains(kw))));
+            }
+
+            var orders = await query
+                .OrderByDescending(o => o.CreatedDate)
+                .ThenByDescending(o => o.OrderId)
+                .Select(o => new
+                {
+                    o.OrderId,
+                    o.OrderCode,
+                    o.CreatedDate,
+                    o.CashierUsername,
+                    CustomerName = o.Customer != null ? o.Customer.CustomerName : "Khách vãng lai",
+                    CustomerPhone = o.Customer != null ? o.Customer.PhoneNumber : string.Empty,
+                    o.PaymentMethod,
+                    o.TotalItems,
+                    o.DiscountAmount,
+                    o.FinalAmount,
+                    o.RewardPoints
+                })
+                .ToListAsync();
+
+            return Ok(orders);
+        }
+
+        // GET: api/orders/{orderId}/details
+        [HttpGet("{orderId:int}/details")]
+        [Authorize(Roles = "Admin,Cashier")]
+        public async Task<IActionResult> GetOrderDetails(int orderId)
+        {
+            bool exists = await _context.Orders.AnyAsync(o => o.OrderId == orderId);
+            if (!exists)
+            {
+                return NotFound(new { message = $"Không tìm thấy đơn hàng ID = {orderId}." });
+            }
+
+            var details = await _context.OrderDetails
+                .Include(od => od.Product)
+                .Where(od => od.OrderId == orderId)
+                .AsNoTracking()
+                .Select(od => new
+                {
+                    od.OrderDetailId,
+                    Barcode = od.Product != null ? od.Product.Barcode : string.Empty,
+                    ProductName = od.Product != null ? od.Product.ProductName : "Không xác định",
+                    od.Quantity,
+                    od.UnitPrice,
+                    od.LineTotal
+                })
+                .ToListAsync();
+
+            return Ok(details);
+        }
+
         // POST: api/orders/checkout
         [HttpPost("checkout")]
         [Authorize(Roles = "Admin,Cashier")]

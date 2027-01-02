@@ -7,6 +7,7 @@ namespace MiniSupermarket.WinForms
     public partial class FormMainShell : Form
     {
         private Form? _activeForm = null;
+        private FormPOS? _posForm = null;
 
         public FormMainShell()
         {
@@ -31,7 +32,18 @@ namespace MiniSupermarket.WinForms
         {
             if (_activeForm != null)
             {
-                _activeForm.Close();
+                if (_activeForm == childForm)
+                    return;
+
+                if (_activeForm is FormPOS)
+                {
+                    // Giữ lại trạng thái giỏ hàng POS khi chuyển sang màn hình khác
+                    _activeForm.Hide();
+                }
+                else
+                {
+                    _activeForm.Close();
+                }
             }
 
             HighlightActiveButton(senderButton);
@@ -47,6 +59,15 @@ namespace MiniSupermarket.WinForms
             lblTitle.Text = screenTitle;
             childForm.BringToFront();
             childForm.Show();
+        }
+
+        private FormPOS GetOrCreatePosForm()
+        {
+            if (_posForm == null || _posForm.IsDisposed)
+            {
+                _posForm = new FormPOS();
+            }
+            return _posForm;
         }
 
         /// <summary>
@@ -77,6 +98,7 @@ namespace MiniSupermarket.WinForms
             {
                 case "ADMIN":
                     btnPOS.Visible = true;
+                    btnOrders.Visible = true;
                     btnCategory.Visible = true;
                     btnProduct.Visible = true;
                     btnCustomer.Visible = true;
@@ -86,6 +108,7 @@ namespace MiniSupermarket.WinForms
 
                 case "CASHIER":
                     btnPOS.Visible = true;
+                    btnOrders.Visible = true;
                     btnCustomer.Visible = true;
                     btnProduct.Visible = true; // Thu ngân mở ở chế độ chỉ xem để tra cứu giá, tồn kho, xuất xứ, HSD
                     btnCategory.Visible = false;
@@ -95,6 +118,7 @@ namespace MiniSupermarket.WinForms
 
                 case "WAREHOUSE":
                     btnPOS.Visible = false;
+                    btnOrders.Visible = false;
                     btnCustomer.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
@@ -126,7 +150,7 @@ namespace MiniSupermarket.WinForms
                     break;
 
                 case "CASHIER":
-                    OpenChildForm(new FormPOS(), "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
+                    OpenChildForm(GetOrCreatePosForm(), "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
                     break;
             }
         }
@@ -150,7 +174,18 @@ namespace MiniSupermarket.WinForms
                     MessageBoxButtons.OK, MessageBoxIcon.Stop);
                 return;
             }
-            OpenChildForm(new FormPOS(), "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
+            OpenChildForm(GetOrCreatePosForm(), "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
+        }
+
+        private void btnOrders_Click(object? sender, EventArgs e)
+        {
+            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Cashier")
+            {
+                MessageBox.Show("Bạn không có quyền truy cập Danh sách Đơn hàng!", "Từ chối",
+                    MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+            OpenChildForm(new FormOrderManagement(), "DANH SÁCH & CHI TIẾT ĐƠN HÀNG", btnOrders);
         }
 
         private void btnProduct_Click(object? sender, EventArgs e)
@@ -205,6 +240,11 @@ namespace MiniSupermarket.WinForms
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirm == DialogResult.Yes)
             {
+                if (_posForm != null && !_posForm.IsDisposed)
+                {
+                    _posForm.Dispose();
+                    _posForm = null;
+                }
                 SessionManager.Clear();
                 this.Hide();
                 using var loginForm = new FormLogin();
